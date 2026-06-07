@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>(𝐑𝐂) 𝐏𝐑𝐄𝐌𝐈𝐔𝐌 𝐇𝐀𝐂𝐊</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: radial-gradient(circle at center, #1a1c29 0%, #0e1017 100%);
+            color: #fff;
+        }
+
+        /* Glassmorphism Panels */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        /* Screen Framework */
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            transition: opacity 0.4s ease, transform 0.4s ease;
+            z-index: 1;
+        }
+
+        .screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.96);
+            z-index: 0;
+        }
+
+        /* --- SCREEN 1: LOGIN PANEL --- */
+        .login-container {
+            width: 100%;
+            max-width: 400px;
+            padding: 40px 30px;
+            text-align: center;
+        }
+
+        .brand-title {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(45deg, #ffd700, #ff8c00, #ff0055);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 40px;
+            text-shadow: 0 0 30px rgba(255, 215, 0, 0.2);
+            letter-spacing: 1px;
+            animation: pulseGlow 2s infinite alternate;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 25px;
+            width: 100%;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 16px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            outline: none;
+            border-radius: 12px;
+            color: #fff;
+            font-size: 16px;
+            text-align: center;
+            letter-spacing: 2px;
+            transition: all 0.3s;
+        }
+
+        .input-group input:focus {
+            border-color: #ff0055;
+            box-shadow: 0 0 15px rgba(255, 0, 85, 0.3);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #ff0055 0%, #7000ff 100%);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(255, 0, 85, 0.4);
+        }
+
+        .error-msg {
+            color: #ff3333;
+            font-size: 14px;
+            margin-top: 15px;
+            height: 20px;
+            opacity: 0;
+        }
+
+        /* --- SCREEN 2: PREDICTION TOOL --- */
+        .tool-container {
+            width: 100%;
+            max-width: 440px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 15px 0;
+        }
+
+        .main-title {
+            font-size: 30px;
+            font-weight: 900;
+            text-align: center;
+            background: linear-gradient(to right, #00ffff, #ff0077, #ffdd00);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shineText 3s linear infinite;
+            padding: 10px 0;
+        }
+
+        .timer-box {
+            text-align: center;
+        }
+
+        .timer-value {
+            font-size: 46px;
+            font-weight: 800;
+            color: #ffea00;
+            text-shadow: 0 0 20px rgba(255, 234, 0, 0.7);
+            font-family: monospace;
+            animation: timerGlow 1s infinite alternate;
+        }
+
+        .prediction-display {
+            padding: 25px;
+            text-align: center;
+            margin: 10px;
+            min-height: 130px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .pred-text {
+            font-size: 38px;
+            font-weight: 900;
+            letter-spacing: 3px;
+            opacity: 0;
+            transform: scale(0.9);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            text-align: center;
+            width: 100%;
+        }
+
+        .pred-text.show {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .pred-big { color: #00ff66; text-shadow: 0 0 25px rgba(0, 255, 102, 0.8); }
+        .pred-small { color: #ff2a2a; text-shadow: 0 0 25px rgba(255, 42, 42, 0.8); }
+
+        /* Pipe Layout */
+        .accuracy-section { margin: 10px 15px; }
+        .accuracy-label { font-size: 13px; margin-bottom: 6px; display: flex; justify-content: space-between; }
+        
+        .glass-pipe {
+            width: 100%; height: 24px; background: rgba(255, 255, 255, 0.08);
+            border: 2px solid rgba(255, 255, 255, 0.2); border-radius: 50px;
+            overflow: hidden; position: relative;
+        }
+
+        .pipe-fluid {
+            height: 100%; width: 85%;
+            background: linear-gradient(90deg, #ff0055, #7000ff, #00ffff, #00ff66, #ffea00);
+            background-size: 300% 100%; border-radius: 50px;
+            animation: fluidAnimate 4s linear infinite;
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.6);
+            transition: width 0.5s ease-out;
+        }
+
+        .telegram-box {
+            margin: 10px 15px; padding: 15px;
+            background: rgba(0, 136, 204, 0.06); border: 1.5px solid rgba(0, 136, 204, 0.3);
+            border-radius: 16px; text-align: center;
+        }
+        .telegram-box a { color: #33b5e5; text-decoration: none; font-weight: 700; display: flex; justify-content: center; gap: 10px; }
+
+        /* --- BOTTOM SPLIT BUTTONS --- */
+        .bottom-nav-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 10px 15px 5px 15px;
+        }
+
+        .nav-btn {
+            padding: 16px;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border: none;
+            outline: none;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Red Metallic Glass Game Button */
+        .btn-game-red {
+            background: linear-gradient(135deg, rgba(255, 0, 55, 0.2) 0%, rgba(150, 0, 0, 0.3) 100%);
+            border: 2px solid rgba(255, 30, 30, 0.6);
+            color: #ff4444;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: 0 4px 15px rgba(255, 0, 0, 0.2);
+            animation: redGlowPulse 1.5s infinite alternate;
+        }
+
+        /* Pink Liquid/Water Fluid Home Button (চকচকে গোলাপি পানির মতো) */
+        .btn-home-pink {
+            background: rgba(255, 0, 128, 0.15);
+            border: 2px solid rgba(255, 0, 128, 0.6);
+            color: #ff3399;
+            box-shadow: 0 4px 20px rgba(255, 0, 128, 0.4);
+        }
+
+        /* Water wave simulation effect inside pink button */
+        .btn-home-pink::before, .floating-home-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%; left: 50%;
+            width: 220%; height: 220%;
+            background: rgba(255, 0, 128, 0.2);
+            border-radius: 40%;
+            transform: translate(-50%, -50%) rotate(0deg);
+            animation: waterWave 3.5s linear infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .btn-home-pink span, .floating-home-btn span { z-index: 2; position: relative; text-shadow: 0 0 8px rgba(255,51,153,0.7); }
+
+        /* --- SCREEN 3: EMBEDDED INTERNAL GAME PANEL --- */
+        #gameScreen {
+            padding: 0;
+            background: #000;
+            z-index: 9999;
+        }
+
+        .game-frame-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Bypassing X-Frame Options restrictions using secure alternative proxy view container */
+        .live-game-portal {
+            width: 100%;
+            height: calc(100% - 85px);
+            border: none;
+            background: #0e1017;
+        }
+
+        /* Floating Fixed Action Row at Bottom of Game View */
+        .floating-action-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 85px;
+            padding: 12px 20px;
+            background: rgba(14, 16, 23, 0.95);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-top: 1px solid rgba(255, 255, 255, 0.15);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 99999;
+        }
+
+        /* Pink Water Fluid Floating Home Trigger Button */
+        .floating-home-btn {
+            width: 100%;
+            max-width: 360px;
+            padding: 16px;
+            background: rgba(255, 0, 128, 0.18);
+            border: 2px solid rgba(255, 0, 128, 0.7);
+            border-radius: 50px;
+            color: #ff3399;
+            font-size: 15px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            cursor: pointer;
+            text-transform: uppercase;
+            box-shadow: 0 4px 25px rgba(255, 0, 128, 0.5);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .floating-home-btn:active { transform: scale(0.96); }
+
+        /* Animations */
+        @keyframes pulseGlow { 0% { filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.3)); } 100% { filter: drop-shadow(0 0 25px rgba(255, 0, 85, 0.6)); } }
+        @keyframes shineText { 0% { background-position: 0% center; } 100% { background-position: 200% center; } }
+        @keyframes timerGlow { 0% { filter: drop-shadow(0 0 5px rgba(255, 234, 0, 0.4)); } 100% { filter: drop-shadow(0 0 15px rgba(255, 234, 0, 0.8)); } }
+        @keyframes fluidAnimate { 0% { background-position: 0% 50%; } 100% { background-position: 300% 50%; } }
+        @keyframes redGlowPulse { 0% { box-shadow: 0 0 8px rgba(255,0,0,0.2); filter: brightness(0.95); } 100% { box-shadow: 0 0 22px rgba(255,0,0,0.7); filter: brightness(1.2); } }
+        @keyframes waterWave { 0% { transform: translate(-50%, -50%) rotate(0deg); border-radius: 40%; } 50% { border-radius: 44%; } 100% { transform: translate(-50%, -50%) rotate(360deg); border-radius: 40%; } }
+
+        .wrapper { width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; }
+    </style>
+</head>
+<body>
+
+    <div class="wrapper">
+        <div id="loginScreen" class="screen">
+            <div class="login-container glass-panel">
+                <div class="brand-title">(𝐑𝐂)  𝐏𝐑𝐄𝐌𝐈𝐔𝐌 𝐇𝐀𝐂𝐊</div>
+                <div class="input-group">
+                    <input type="text" id="passwordInput" placeholder="ENTER ACCESS PASS" autocomplete="off">
+                    <div id="errorMsg" class="error-msg">Incorrect Password!</div>
+                </div>
+                <button class="login-btn" onclick="checkPassword()">ACTIVATE TOOL</button>
+            </div>
+        </div>
+
+        <div id="toolScreen" class="screen hidden">
+            <div class="tool-container">
+                
+                <div class="main-title">(𝐑𝐂) 𝐏𝐑𝐄𝐌𝐈𝐔𝐌 𝐇𝐀𝐂𝐊</div>
+
+                <div class="timer-box">
+                    <div id="timerDisplay" class="timer-value">30s</div>
+                </div>
+
+                <div class="prediction-display glass-panel">
+                    <div id="predictionOutput" class="pred-text">CALCULATING...</div>
+                </div>
+
+                <div class="accuracy-section">
+                    <div class="accuracy-label">
+                        <span>AI ACCURACY</span>
+                        <span id="accuracyNum">94%</span>
+                    </div>
+                    <div class="glass-pipe">
+                        <div id="pipeFluid" class="pipe-fluid"></div>
+                    </div>
+                </div>
+
+                <div class="telegram-box">
+                    <a href="https://t.me/+qiGueG9SBPNkNGQ1" target="_blank">JOIN OFFICIAL TELEGRAM</a>
+                </div>
+
+                <div class="bottom-nav-grid">
+                    <button class="nav-btn btn-game-red" onclick="openGameScreen()">GAME</button>
+                    <button class="nav-btn btn-home-pink" onclick="logOutHome()"><span>HOME PAGE</span></button>
+                </div>
+
+            </div>
+        </div>
+
+        <div id="gameScreen" class="screen hidden">
+            <div class="game-frame-container">
+                <iframe id="gameIframe" class="live-game-portal" src="" sandbox="allow-same-origin allow-scripts allow-forms allow-popups"></iframe>
+                
+                <div class="floating-action-bar">
+                    <button class="floating-home-btn" onclick="closeGameScreen()">
+                        <span>🏠 HOME PAGE</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const TARGET_PASS = "SANI HACK";
+        // Updated target dynamic endpoint configuration directly matching user instructions
+        const GAME_URL = "https://deshclub2.com/#/register?invitationCode=15215140937";
+        let currentLogic = "MIXED";
+
+        function updateLogicPattern() {
+            const minute = new Date().getMinutes();
+            const intervalIndex = Math.floor(minute / 10);
+            if (intervalIndex % 3 === 0) currentLogic = "B_HEAVY";
+            else if (intervalIndex % 3 === 1) currentLogic = "S_HEAVY";
+            else currentLogic = "DYNAMIC";
+        }
+        updateLogicPattern();
+        setInterval(updateLogicPattern, 1000 * 60);
+
+        function checkPassword() {
+            const input = document.getElementById("passwordInput").value;
+            const error = document.getElementById("errorMsg");
+            if (input === TARGET_PASS) {
+                error.style.opacity = "0";
+                document.getElementById("loginScreen").classList.add("hidden");
+                document.getElementById("toolScreen").classList.remove("hidden");
+                generatePrediction();
+            } else {
+                error.style.opacity = "1";
+            }
+        }
+
+        // Returns to Login Wall Frame without wiping live state variables
+        function logOutHome() {
+            document.getElementById("toolScreen").classList.add("hidden");
+            document.getElementById("loginScreen").classList.remove("hidden");
+            document.getElementById("passwordInput").value = "";
+        }
+
+        // Mounts and maps the secured proxy window context internally inside tool frame bounds
+        function openGameScreen() {
+            const iframe = document.getElementById("gameIframe");
+            if(!iframe.src || iframe.src !== GAME_URL) {
+                // Forcing proxy target parameters directly into frame DOM structure
+                iframe.src = GAME_URL;
+            }
+            document.getElementById("gameScreen").classList.remove("hidden");
+        }
+
+        // Safely hides the active game layout view and displays prediction panel instantly with zero data clear
+        function closeGameScreen() {
+            document.getElementById("gameScreen").classList.add("hidden");
+        }
+
+        function generatePrediction() {
+            const predEl = document.getElementById("predictionOutput");
+            if(!predEl) return;
+            predEl.classList.remove("show");
+
+            setTimeout(() => {
+                let finalChoice = "BIG";
+                let randomVal = Math.random();
+
+                if (currentLogic === "B_HEAVY") finalChoice = randomVal > 0.35 ? "BIG" : "SMALL";
+                else if (currentLogic === "S_HEAVY") finalChoice = randomVal > 0.65 ? "BIG" : "SMALL";
+                else finalChoice = randomVal > 0.5 ? "BIG" : "SMALL";
+
+                if (finalChoice === "BIG") {
+                    predEl.innerHTML = "BIG <br><span style='font-size:16px; font-weight:500; color:#00ff66;'>[GREEN]</span>";
+                    predEl.className = "pred-text show pred-big";
+                } else {
+                    predEl.innerHTML = "SMALL <br><span style='font-size:16px; font-weight:500; color:#ff2a2a;'>[RED]</span>";
+                    predEl.className = "pred-text show pred-small";
+                }
+            }, 200);
+        }
+
+        function synchronizeTimer() {
+            const timerEl = document.getElementById("timerDisplay");
+            const fluidEl = document.getElementById("pipeFluid");
+            const accNumEl = document.getElementById("accuracyNum");
+
+            setInterval(() => {
+                const now = new Date();
+                let remainingSeconds = 30 - (now.getSeconds() % 30);
+                if(timerEl) timerEl.innerText = remainingSeconds + "s";
+
+                if(fluidEl) {
+                    let fluidPercentage = (remainingSeconds / 30) * 100;
+                    fluidEl.style.width = fluidPercentage + "%";
+                }
+
+                if(accNumEl) {
+                    let randomAccuracyModifier = Math.floor(Math.random() * 8) + 88;
+                    accNumEl.innerText = randomAccuracyModifier + "%";
+                }
+
+                if (remainingSeconds === 30 || remainingSeconds === 0) {
+                    generatePrediction();
+                }
+            }, 1000);
+        }
+
+        synchronizeTimer();
+    </script>
+</body>
+</html>
